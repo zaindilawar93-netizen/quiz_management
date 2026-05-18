@@ -1,0 +1,126 @@
+/**
+ * QuizFlow Premium Styles
+ * Centralized Custom CSS for the ERP Module
+ */
+
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --sidebar-bg: #1e1e2f;
+}
+
+.main-sidebar { 
+    background: var(--sidebar-bg) !important; 
+}
+
+.brand-link { 
+    border-bottom: 1px solid rgba(255,255,255,0.1) !important; 
+    padding: 15px 20px !important; 
+}
+
+.nav-link.active { 
+    background: var(--primary-gradient) !important; 
+    box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4); 
+}
+
+.small-box { 
+    border-radius: 15px; 
+    overflow: hidden; 
+    transition: transform 0.3s; 
+}
+
+.small-box:hover { 
+    transform: translateY(-5px); 
+}
+
+.main-footer { 
+    font-size: 0.9rem; 
+    padding: 20px !important; 
+}
+
+/* Footer Hover Effects */
+.hover-opacity:hover { 
+    opacity: 0.7; 
+}
+
+.main-footer ul li a:hover { 
+    text-decoration: underline !important; 
+}
+
+/* Independent Sidebar Scrolling */
+.sidebar {
+    height: calc(100vh - 60px) !important; /* Adjust for brand logo height */
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+/* Custom Scrollbar for Sidebar */
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+.sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.sidebar::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+}
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Dark Mode Overrides */
+body.dark-mode .main-footer {
+    background-color: #343a40 !important;
+    border-color: #4b545c !important;
+    color: #fff !important;
+}
+
+body.dark-mode .main-footer h5, 
+body.dark-mode .main-footer h3 {
+    color: #f8f9fa !important;
+}
+
+body.dark-mode .main-footer a {
+    color: #4facfe !important;
+}
+
+body.dark-mode .main-footer .row.align-items-center {
+    border-top: 1px solid #4b545c !important;
+}
+
+body.dark-mode .user-header {
+    background: #343a40 !important;
+    color: #fff !important;
+}
+
+/* ERP Specific Styles */
+.badge-outline-info {
+    border: 1px solid #17a2b8;
+    color: #17a2b8;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+.badge-success-light {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+.badge-info-light {
+    background: rgba(23, 162, 184, 0.1);
+    color: #17a2b8;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+.card {
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+}
+
