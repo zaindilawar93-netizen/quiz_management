@@ -6,8 +6,7 @@ Welcome to **QuizFlow**, a comprehensive Quiz Management System built to streaml
 
 ## 📸 Screenshots
 
-![Dashboard Placeholder](assets/dashboard_screenshot.png)
-*(Note: Add a screenshot of the dashboard and name it `dashboard_screenshot.png` in the `assets/` folder)*
+![Dashboard](assets/dashboard_screenshot.png)
 
 ---
 
