@@ -15,6 +15,9 @@ try {
     // Ignore if column or foreign key already exists
 }
 
+$error = '';
+$success = '';
+
 $departments = $pdo->query("SELECT * FROM departments ORDER BY name ASC")->fetchAll();
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -24,7 +27,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $name = $_POST['name'];
         $email = $_POST['email'];
         $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
-        $role = 'student';
+        $role = $_POST['role'] ?? 'student';
+        if (!in_array($role, ['student', 'teacher'])) {
+            $role = 'student';
+        }
         $department_id = !empty($_POST['department_id']) ? intval($_POST['department_id']) : null;
         $class_id = !empty($_POST['class_id']) ? intval($_POST['class_id']) : null;
         $course_id = !empty($_POST['course_id']) ? intval($_POST['course_id']) : null;
@@ -37,8 +43,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $stmt->execute([$name, $email, $password, $role]);
                 $user_id = $pdo->lastInsertId();
                 
-                $stmt_profile = $pdo->prepare("INSERT INTO student_profiles (user_id, department_id, class_id, course_id) VALUES (?, ?, ?, ?)");
-                $stmt_profile->execute([$user_id, $department_id, $class_id, $course_id]);
+                if ($role === 'student') {
+                    $stmt_profile = $pdo->prepare("INSERT INTO student_profiles (user_id, department_id, class_id, course_id) VALUES (?, ?, ?, ?)");
+                    $stmt_profile->execute([$user_id, $department_id, $class_id, $course_id]);
+                } else if ($role === 'teacher') {
+                    $stmt_profile = $pdo->prepare("INSERT INTO course_allocations (teacher_id, department_id, class_id, course_id) VALUES (?, ?, ?, ?)");
+                    $stmt_profile->execute([$user_id, $department_id, $class_id, $course_id]);
+                    
+                    $stmt_dept = $pdo->prepare("INSERT INTO teacher_departments (teacher_id, department_id) VALUES (?, ?)");
+                    $stmt_dept->execute([$user_id, $department_id]);
+                }
                 
                 $pdo->commit();
                 $success = "Registration successful! Please sign in.";
@@ -172,6 +186,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 <span class="fas fa-lock"></span>
               </div>
             </div>
+          </div>
+          <div class="form-group mb-3">
+            <select name="role" id="reg_role" class="form-control" required>
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+            </select>
           </div>
           <div class="form-group mb-3">
             <select name="department_id" id="reg_department_id" class="form-control" required>
