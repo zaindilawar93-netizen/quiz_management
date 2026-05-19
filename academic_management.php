@@ -29,6 +29,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $stmt = $pdo->prepare("UPDATE courses SET name = ?, code = ?, credits = ? WHERE id = ?");
         if($stmt->execute([$_POST['name'], $_POST['code'], $_POST['credits'], $_POST['course_id']])) $success = "Course updated!";
     }
+    if (isset($_POST['edit_dept'])) {
+        $stmt = $pdo->prepare("UPDATE departments SET name = ?, code = ? WHERE id = ?");
+        if($stmt->execute([$_POST['name'], $_POST['code'], $_POST['dept_id']])) $success = "Department updated!";
+    }
+    if (isset($_POST['edit_class'])) {
+        $stmt = $pdo->prepare("UPDATE classes SET name = ?, semester = ?, shift = ?, start_year = ?, end_year = ? WHERE id = ?");
+        if($stmt->execute([$_POST['name'], $_POST['semester'], $_POST['shift'], $_POST['start_year'], $_POST['end_year'], $_POST['class_id']])) $success = "Class updated!";
+    }
 }
 
 $dept_id = isset($_GET['dept_id']) ? intval($_GET['dept_id']) : null;
@@ -135,10 +143,21 @@ include 'views/layout/sidebar.php';
                                     </div>
                                     <h5 class="font-weight-bold mb-1"><?php echo htmlspecialchars($dept['name']); ?></h5>
                                     <p class="text-muted small mb-3">CODE: <?php echo htmlspecialchars($dept['code']); ?></p>
-                                    <a href="academic_management.php?dept_id=<?php echo $dept['id']; ?>" class="btn btn-primary btn-block" style="border-radius: 12px;">View Classes</a>
+                                    <div class="d-flex justify-content-between mt-3">
+                                        <a href="academic_management.php?dept_id=<?php echo $dept['id']; ?>" class="btn btn-primary flex-grow-1 mr-2" style="border-radius: 12px;">View Classes</a>
+                                        <button class="btn btn-warning text-white" style="border-radius: 12px;" data-toggle="modal" data-target="#editDeptModal<?php echo $dept['id']; ?>"><i class="fas fa-edit"></i></button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+                        <!-- Edit Dept Modal -->
+                        <div class="modal fade" id="editDeptModal<?php echo $dept['id']; ?>" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+                            <div class="modal-header border-bottom-0 pt-4 px-4"><h5 class="modal-title font-weight-bold">Edit Department</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+                            <form action="academic_management.php" method="POST"><div class="modal-body px-4"><input type="hidden" name="edit_dept" value="1"><input type="hidden" name="dept_id" value="<?php echo $dept['id']; ?>">
+                                <div class="form-group mb-4"><label class="small font-weight-bold text-uppercase text-muted mb-2">Dept Name</label><input type="text" name="name" class="form-control bg-light" value="<?php echo htmlspecialchars($dept['name']); ?>" required style="border-radius: 10px; height: 50px;"></div>
+                                <div class="form-group mb-4"><label class="small font-weight-bold text-uppercase text-muted mb-2">Dept Code</label><input type="text" name="code" class="form-control bg-light" value="<?php echo htmlspecialchars($dept['code']); ?>" required style="border-radius: 10px; height: 50px;"></div>
+                            </div><div class="modal-footer border-top-0 pb-4 px-4"><button type="submit" class="btn btn-warning text-white btn-block" style="border-radius: 10px; padding: 12px;">Save Changes</button></div></form>
+                        </div></div></div>
                     <?php endforeach; ?>
                 </div>
 
@@ -164,10 +183,28 @@ include 'views/layout/sidebar.php';
                                         <span><i class="fas fa-clock mr-1 text-warning"></i><?php echo $c['shift']; ?></span>
                                         <span class="badge badge-secondary">SEM <?php echo $c['semester']; ?></span>
                                     </div>
-                                    <a href="academic_management.php?dept_id=<?php echo $dept_id; ?>&class_id=<?php echo $c['id']; ?>" class="btn btn-info btn-block text-white" style="border-radius: 12px;">View Courses</a>
+                                    <div class="d-flex justify-content-between mt-3">
+                                        <a href="academic_management.php?dept_id=<?php echo $dept_id; ?>&class_id=<?php echo $c['id']; ?>" class="btn btn-info flex-grow-1 mr-2 text-white" style="border-radius: 12px;">View Courses</a>
+                                        <button class="btn btn-warning text-white" style="border-radius: 12px;" data-toggle="modal" data-target="#editClassModal<?php echo $c['id']; ?>"><i class="fas fa-edit"></i></button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+                        <!-- Edit Class Modal -->
+                        <div class="modal fade" id="editClassModal<?php echo $c['id']; ?>" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+                            <div class="modal-header border-bottom-0 pt-4 px-4"><h5 class="modal-title font-weight-bold">Edit Class</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+                            <form action="academic_management.php?dept_id=<?php echo $dept_id; ?>" method="POST"><div class="modal-body px-4"><input type="hidden" name="edit_class" value="1"><input type="hidden" name="class_id" value="<?php echo $c['id']; ?>">
+                                <div class="form-group mb-4"><label class="small font-weight-bold text-uppercase text-muted mb-2">Class Name</label><input type="text" name="name" class="form-control bg-light" value="<?php echo htmlspecialchars($c['name']); ?>" required style="border-radius: 10px; height: 50px;"></div>
+                                <div class="row">
+                                    <div class="col-6 form-group mb-4"><label class="small font-weight-bold text-uppercase text-muted mb-2">Start Year</label><input type="number" name="start_year" class="form-control bg-light" value="<?php echo $c['start_year']; ?>" required style="border-radius: 10px; height: 50px;"></div>
+                                    <div class="col-6 form-group mb-4"><label class="small font-weight-bold text-uppercase text-muted mb-2">End Year</label><input type="number" name="end_year" class="form-control bg-light" value="<?php echo $c['end_year']; ?>" required style="border-radius: 10px; height: 50px;"></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-6 form-group mb-4"><label class="small font-weight-bold text-uppercase text-muted mb-2">Semester</label><input type="number" name="semester" class="form-control bg-light" min="1" max="8" value="<?php echo $c['semester']; ?>" required style="border-radius: 10px; height: 50px;"></div>
+                                    <div class="col-6 form-group mb-4"><label class="small font-weight-bold text-uppercase text-muted mb-2">Shift</label><select name="shift" class="form-control bg-light" style="border-radius: 10px; height: 50px;"><option <?php echo ($c['shift'] == 'Morning') ? 'selected' : ''; ?>>Morning</option><option <?php echo ($c['shift'] == 'Evening') ? 'selected' : ''; ?>>Evening</option></select></div>
+                                </div>
+                            </div><div class="modal-footer border-top-0 pb-4 px-4"><button type="submit" class="btn btn-warning text-white btn-block" style="border-radius: 10px; padding: 12px;">Save Changes</button></div></form>
+                        </div></div></div>
                     <?php endforeach; ?>
                 </div>
 
